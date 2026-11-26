@@ -17,6 +17,24 @@ x-kafka-common: &kafka-common
   networks: [kafka-net]
 
 services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: kafka
+      POSTGRES_PASSWORD: kafka
+      POSTGRES_DB: sink
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+    networks: [ kafka-net ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U kafka" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   kafka1:
     <<: *kafka-common
     container_name: kafka1
@@ -97,6 +115,7 @@ services:
     restart: "no"
 
 
+
 networks:
   kafka-net:
     driver: bridge
@@ -105,3 +124,4 @@ volumes:
   kafka1_data:
   kafka2_data:
   kafka3_data:
+  pg_data:
