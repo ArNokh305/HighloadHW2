@@ -1,7 +1,7 @@
 import os, sys, json, time
 import psycopg2
 from logic import validate_event, build_dlt_headers
-from confluent_kafka import Consumer, KafkaError, Producer
+from confluent_kafka import Producer, Consumer
 
 BOOTSTRAP        = os.getenv("BOOTSTRAP_SERVERS", "localhost:19092,localhost:19093,localhost:19094")
 PG_DSN           = os.getenv("POSTGRES_DSN", "postgresql://kafka:kafka@localhost:5433/sink")

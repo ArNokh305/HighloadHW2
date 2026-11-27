@@ -207,6 +207,20 @@ services:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]
     stop_grace_period: 30s
+
+  verify:
+    build:
+      context: .
+      dockerfile: verify/Dockerfile
+    environment:
+      GITHUB_LOGIN: "твой-логин-на-гитхабе"
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+
 networks:
   kafka-net:
     driver: bridge
