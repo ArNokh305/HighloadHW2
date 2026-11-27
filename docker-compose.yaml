@@ -123,6 +123,7 @@ services:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       KEY_MODE: user_id
       RATE: "10"
+      POISON_RATE: "0.02"
     depends_on:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]
@@ -137,6 +138,7 @@ services:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       KEY_MODE: user_id
       RATE: "10"
+      POISON_RATE: "0.02"
     depends_on:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]
@@ -151,6 +153,7 @@ services:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       KEY_MODE: user_id
       RATE: "10"
+      POISON_RATE: "0.02"
     depends_on:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]

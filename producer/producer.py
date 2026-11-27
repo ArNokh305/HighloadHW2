@@ -14,6 +14,7 @@ BOOTSTRAP   = os.getenv("BOOTSTRAP_SERVERS", "localhost:19092,localhost:19093,lo
 KEY_MODE    = os.getenv("KEY_MODE", "user_id")
 RATE        = float(os.getenv("RATE", "10"))
 NUM_USERS   = int(os.getenv("NUM_USERS", "10"))
+POISON_RATE = float(os.getenv("POISON_RATE", "0.02"))
 
 user_ids  = [f"user-{PRODUCER_ID}-{i}" for i in range(1, NUM_USERS + 1)]
 seq_state = {uid: 0 for uid in user_ids}
@@ -59,7 +60,8 @@ sent  = 0
 while running:
     uid   = random.choice(user_ids)
     seq   = next_seq(seq_state, uid)
-    event = make_event(uid, seq)
+    is_poison = random.random() < POISON_RATE
+    event = make_event(uid, seq, poison=is_poison)
     key   = choose_key(uid, KEY_MODE)
 
     producer.produce(
