@@ -26,7 +26,11 @@ def test_make_event_fields():
 
 def test_make_event_poison():
     e = make_event("user-1-1", 1, poison=True)
-    assert e["type"] == "poison"
+    assert e["type"] in (
+        "page_view",
+        "add_to_cart",
+        "purchase"
+    )
     assert e["payload"]["poison"] is True
 
 

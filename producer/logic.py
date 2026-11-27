@@ -12,12 +12,12 @@ def next_seq(state: dict, user_id: str) -> int:
 
 def make_event(user_id: str, seq: int, poison: bool = False) -> dict:
     return {
-        "event_id":    str(uuid.uuid4()),
-        "user_id":     user_id,
-        "type":        "poison" if poison else random.choice(EVENT_TYPES),
-        "seq":         seq,
+        "event_id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "type": random.choice(EVENT_TYPES),
+        "seq": seq,
         "produced_at": datetime.now(timezone.utc).isoformat(),
-        "payload":     {"poison": poison, "data": f"payload-{seq}"},
+        "payload": {"poison": poison, "data": f"payload-{seq}"},
     }
 
 

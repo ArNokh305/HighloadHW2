@@ -14,7 +14,7 @@ x-kafka-env: &kafka-env
 
 x-kafka-common: &kafka-common
   image: apache/kafka:3.7.0
-  networks: [kafka-net]
+  networks: [ kafka-net ]
 
 services:
   postgres:
@@ -67,7 +67,7 @@ services:
     volumes:
       - kafka2_data:/var/lib/kafka/data
     healthcheck:
-      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "kafka1:9092" ]
+      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "kafka2:9092" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -85,7 +85,7 @@ services:
     volumes:
       - kafka3_data:/var/lib/kafka/data
     healthcheck:
-      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "kafka1:9092" ]
+      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "kafka3:9092" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -100,7 +100,7 @@ services:
         condition: service_healthy
       kafka3:
         condition: service_healthy
-    entrypoint: ["/bin/bash", "-c"]
+    entrypoint: [ "/bin/bash", "-c" ]
     command:
       - |
         echo "Waiting for Kafka..."
@@ -111,7 +111,7 @@ services:
           --topic events --partitions 3 --replication-factor 3 --config min.insync.replicas=2
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka1:9092 --create --if-not-exists \
           --topic events.dlt --partitions 3 --replication-factor 3
-    networks: [kafka-net]
+    networks: [ kafka-net ]
     restart: "no"
 
   producer1:
@@ -163,6 +163,7 @@ services:
     build:
       context: .
       dockerfile: consumer/Dockerfile
+    restart: unless-stopped
     environment:
       CONSUMER_NAME: consumer-1
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
@@ -180,8 +181,9 @@ services:
     build:
       context: .
       dockerfile: consumer/Dockerfile
+    restart: unless-stopped
     environment:
-      CONSUMER_NAME: consumer-1
+      CONSUMER_NAME: consumer-2
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       GROUP_ID: events-processor
       POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
@@ -196,8 +198,9 @@ services:
     build:
       context: .
       dockerfile: consumer/Dockerfile
+    restart: unless-stopped
     environment:
-      CONSUMER_NAME: consumer-1
+      CONSUMER_NAME: consumer-3
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       GROUP_ID: events-processor
       POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
