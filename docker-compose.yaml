@@ -114,8 +114,96 @@ services:
     networks: [kafka-net]
     restart: "no"
 
+  producer1:
+    build:
+      context: .
+      dockerfile: producer/Dockerfile
+    environment:
+      PRODUCER_ID: "1"
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      KEY_MODE: user_id
+      RATE: "10"
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+    stop_grace_period: 30s
+
+  producer2:
+    build:
+      context: .
+      dockerfile: producer/Dockerfile
+    environment:
+      PRODUCER_ID: "2"
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      KEY_MODE: user_id
+      RATE: "10"
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+    stop_grace_period: 30s
+
+  producer3:
+    build:
+      context: .
+      dockerfile: producer/Dockerfile
+    environment:
+      PRODUCER_ID: "3"
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      KEY_MODE: user_id
+      RATE: "10"
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+    stop_grace_period: 30s
+
+  consumer1:
+    build:
+      context: .
+      dockerfile: consumer/Dockerfile
+    environment:
+      CONSUMER_NAME: consumer-1
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      GROUP_ID: events-processor
+      POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
+      PROCESSING_DELAY_MS: "100"
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+    stop_grace_period: 30s
 
 
+  consumer2:
+    build:
+      context: .
+      dockerfile: consumer/Dockerfile
+    environment:
+      CONSUMER_NAME: consumer-1
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      GROUP_ID: events-processor
+      POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
+      PROCESSING_DELAY_MS: "100"
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+    stop_grace_period: 30s
+
+  consumer3:
+    build:
+      context: .
+      dockerfile: consumer/Dockerfile
+    environment:
+      CONSUMER_NAME: consumer-1
+      BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
+      GROUP_ID: events-processor
+      POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
+      PROCESSING_DELAY_MS: "100"
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    networks: [ kafka-net ]
+    stop_grace_period: 30s
 networks:
   kafka-net:
     driver: bridge
