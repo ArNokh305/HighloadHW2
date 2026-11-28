@@ -127,7 +127,7 @@ services:
     depends_on:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]
-    stop_grace_period: 30s
+    stop_grace_period: 70s
 
   producer2:
     build:
@@ -142,7 +142,7 @@ services:
     depends_on:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]
-    stop_grace_period: 30s
+    stop_grace_period: 70s
 
   producer3:
     build:
@@ -152,12 +152,13 @@ services:
       PRODUCER_ID: "3"
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       KEY_MODE: user_id
+
       RATE: "10"
       POISON_RATE: "0.02"
     depends_on:
       kafka-init: { condition: service_completed_successfully }
     networks: [ kafka-net ]
-    stop_grace_period: 30s
+    stop_grace_period: 70s
 
   consumer1:
     build:
@@ -169,7 +170,7 @@ services:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       GROUP_ID: events-processor
       POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
-      PROCESSING_DELAY_MS: "100"
+      PROCESSING_DELAY_MS: "25"
     depends_on:
       postgres: { condition: service_healthy }
       kafka-init: { condition: service_completed_successfully }
@@ -187,7 +188,7 @@ services:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       GROUP_ID: events-processor
       POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
-      PROCESSING_DELAY_MS: "100"
+      PROCESSING_DELAY_MS: "25"
     depends_on:
       postgres: { condition: service_healthy }
       kafka-init: { condition: service_completed_successfully }
@@ -204,7 +205,7 @@ services:
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       GROUP_ID: events-processor
       POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
-      PROCESSING_DELAY_MS: "100"
+      PROCESSING_DELAY_MS: "25"
     depends_on:
       postgres: { condition: service_healthy }
       kafka-init: { condition: service_completed_successfully }
@@ -212,11 +213,13 @@ services:
     stop_grace_period: 30s
 
   verify:
+    profiles:
+      - tools
     build:
       context: .
       dockerfile: verify/Dockerfile
     environment:
-      GITHUB_LOGIN: "твой-логин-на-гитхабе"
+      GITHUB_LOGIN: "ArNokh305"
       BOOTSTRAP_SERVERS: kafka1:9092,kafka2:9092,kafka3:9092
       POSTGRES_DSN: postgresql://kafka:kafka@postgres:5432/sink
     depends_on:

@@ -5,12 +5,39 @@ def find_gaps(sink_seqs: set[int], dlt_seqs: set[int]) -> list[int]:
     return sorted(set(range(1, max(combined) + 1)) - combined)
 
 
+
 def count_order_violations(seqs_in_insertion_order: list[int]) -> int:
-    max_seen = 0
+    if not seqs_in_insertion_order:
+        return 0
+
+    values = sorted(set(seqs_in_insertion_order))
+    ranks = {
+        value: index + 1
+        for index, value in enumerate(values)
+    }
+
+    tree = [0] * (len(values) + 1)
+
+    def query(index):
+        result = 0
+        while index > 0:
+            result += tree[index]
+            index -= index & -index
+        return result
+
+    def update(index):
+        while index < len(tree):
+            tree[index] += 1
+            index += index & -index
+
     violations = 0
-    for s in seqs_in_insertion_order:
-        if s < max_seen:
-            violations += 1
-        else:
-            max_seen = s
+    seen = 0
+
+    for seq in seqs_in_insertion_order:
+        rank = ranks[seq]
+        violations += seen - query(rank)
+
+        update(rank)
+        seen += 1
+
     return violations

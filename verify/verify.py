@@ -2,6 +2,9 @@ import json
 import os
 import sys
 from collections import defaultdict
+
+from logic import count_order_violations
+
 from datetime import datetime
 
 import psycopg2
@@ -101,14 +104,14 @@ rows = defaultdict(list)
 for uid, seq in cur.fetchall():
     rows[uid].append(seq)
 
-violations = 0
-for uid, seqs in rows.items():
-    max_seen = 0
-    for s in seqs:
-        if s < max_seen:
-            violations += 1
-        else:
-            max_seen = s
-print(f"Order violations (lower seq after higher seq): {violations}")
+violations = sum(
+    count_order_violations(seqs)
+    for seqs in rows.values()
+)
+
+print(
+    f"Order violations (lower seq after higher seq): "
+    f"{violations}"
+)
 
 conn.close()

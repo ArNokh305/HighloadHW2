@@ -106,4 +106,20 @@ while running:
     delay = target - time.time()
     if delay > 0:
         time.sleep(delay)
-producer.flush(timeout=30)
+
+remaining = producer.flush(timeout=60)
+
+if remaining > 0:
+    print(
+        f"[producer-{PRODUCER_ID}] "
+        f"ERROR: {remaining} messages "
+        f"were not delivered before shutdown",
+        file=sys.stderr
+    )
+    sys.exit(1)
+
+print(
+    f"[producer-{PRODUCER_ID}] "
+    "All buffered messages delivered",
+    file=sys.stderr
+)
